@@ -1,0 +1,397 @@
+/* ===== reset & base ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #d4edda;
+  font-family: 'Courier New', Courier, monospace;
+  min-height: 100vh;
+  padding: 24px 16px;
+}
+
+/* ===== typography ===== */
+h1 {
+  font-size: 1.5rem;
+  font-weight: normal;
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: normal;
+  text-decoration: underline;
+  margin-bottom: 10px;
+}
+
+a {
+  color: #1a5c3a;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+a:hover { color: #000; }
+
+p {
+  font-size: 0.85rem;
+  color: #555;
+  margin-bottom: 24px;
+}
+
+/* ===== layout ===== */
+.container {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  max-width: 700px;
+  margin: 0 auto 32px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.header-right {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  font-size: 0.85rem;
+}
+
+section {
+  margin-bottom: 28px;
+}
+
+/* ===== forms ===== */
+label {
+  display: block;
+  font-size: 0.85rem;
+  margin-top: 16px;
+  margin-bottom: 4px;
+}
+
+input[type="text"],
+input[type="password"],
+textarea {
+  width: 100%;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #555;
+  background: #f0faf2;
+  outline: none;
+  resize: vertical;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  border-color: #1a7a3a;
+}
+
+.hint {
+  font-size: 0.75rem;
+  color: #555;
+  margin-top: 3px;
+}
+
+/* ===== buttons ===== */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+}
+
+button.primary {
+  padding: 10px 24px;
+  font-size: 1rem;
+  background: #2d6a4f;
+  color: #fff;
+}
+
+button.primary:hover { background: #1a5c3a; }
+button.primary:disabled { background: #999; cursor: default; }
+
+button.link {
+  background: none;
+  font-size: 0.85rem;
+  color: #1a5c3a;
+  text-decoration: underline;
+  padding: 0;
+}
+
+button.link:hover { color: #000; }
+
+button.danger {
+  background: none;
+  font-size: 0.8rem;
+  color: #a00;
+  text-decoration: underline;
+  padding: 0;
+  margin-top: 32px;
+  display: inline;
+}
+
+button.danger:hover { color: #700; }
+
+/* ===== status / error messages ===== */
+.error-msg {
+  margin-top: 12px;
+  color: #a00;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+
+.status-msg {
+  margin-top: 12px;
+  font-size: 0.85rem;
+  min-height: 1.2em;
+  color: #1a5c3a;
+}
+
+.status-msg.error { color: #a00; }
+
+/* ===== search bar ===== */
+.search-bar-wrap {
+  max-width: 700px;
+  margin: 0 auto 24px;
+}
+
+.search-bar-wrap input {
+  width: 100%;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  border: 1px solid #555;
+  background: #f0faf2;
+  outline: none;
+  resize: none;
+}
+
+.search-bar-wrap input:focus {
+  border-color: #1a7a3a;
+}
+
+/* ===== recipe list ===== */
+.recipe-list {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.recipe-card {
+  border: 1px solid #555;
+  background: #f0faf2;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.recipe-card:hover { background: #e0f5e5; }
+
+.recipe-title {
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+
+.recipe-meta {
+  font-size: 0.78rem;
+  color: #555;
+}
+
+.empty {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+/* ===== recipe detail ===== */
+.meta {
+  font-size: 0.8rem;
+  color: #555;
+  margin-bottom: 28px;
+}
+
+ul, ol {
+  padding-left: 20px;
+  line-height: 1.9;
+  font-size: 0.95rem;
+}
+
+/* ===== recipe actions (bottom of recipe page) ===== */
+.recipe-actions {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  margin-top: 32px;
+  flex-wrap: wrap;
+}
+
+/* ===== section headings on recipe list ===== */
+.recipe-section {
+  max-width: 700px;
+  margin: 0 auto 32px;
+}
+
+.section-heading {
+  font-size: 0.85rem;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #555;
+  text-decoration: none;
+  border-bottom: 1px solid #aaa;
+  padding-bottom: 4px;
+  margin-bottom: 12px;
+}
+
+/* ===== radio group ===== */
+.radio-group {
+  display: flex;
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.radio-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-top: 0;
+}
+
+.radio-label input[type="radio"] {
+  width: auto;
+  cursor: pointer;
+  accent-color: #2d6a4f;
+}
+
+
+.tag-input-area {
+  border: 1px solid #555;
+  background: #f0faf2;
+  padding: 6px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  cursor: text;
+}
+
+.tag-input-area:focus-within {
+  border-color: #1a7a3a;
+}
+
+.tag-input-area input {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: inherit;
+  font-size: 0.9rem;
+  padding: 2px 0;
+  flex: 1;
+  min-width: 120px;
+  resize: none;
+}
+
+.tag-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.tag-chips:empty {
+  margin-bottom: 0;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #2d6a4f;
+  color: #fff;
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 0;
+}
+
+.tag-chip.readonly {
+  background: #555;
+  margin-bottom: 16px;
+}
+
+.tag-remove {
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  opacity: 0.7;
+}
+
+.tag-remove:hover { opacity: 1; }
+
+/* ===== made/never made badge on recipe cards ===== */
+.made-badge {
+  font-size: 0.75rem;
+}
+
+.made-badge.made { color: #1a7a3a; }
+.made-badge.notmade { color: #888; }
+
+/* ===== loading ===== */
+#loading { color: #555; }
+
+/* ===== create-accounts page ===== */
+.section {
+  margin-bottom: 24px;
+  border: 1px solid #aaa;
+  padding: 16px;
+  background: #eaf7ec;
+}
+
+#log {
+  margin-top: 20px;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+#log .ok { color: #1a5c3a; }
+#log .err { color: #a00; }
+
+/* ===== login page (centered layout override) ===== */
+body.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+body.login-page .container {
+  max-width: 360px;
+}
+
+body.login-page h1 {
+  font-size: 1.6rem;
+  margin-bottom: 32px;
+}
+
+body.login-page button.primary {
+  margin-top: 24px;
+  width: 100%;
+}
+
+a.link {
+  color: #1a5c3a;
+  text-decoration: underline;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+a.link:hover { color: #000; }

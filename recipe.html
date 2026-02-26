@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>рецепт</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="recipeTitle">учитавање..</h1>
+      <a href="recipes.html">назад</a>
+    </header>
+
+    <div id="loading">учитавање рецепта...</div>
+
+    <div id="content" style="display:none">
+      <p class="meta" id="meta"></p>
+      <div class="tag-chips" id="tagChips"></div>
+
+      <section>
+        <h2>састојци</h2>
+        <ul id="ingredientsList"></ul>
+      </section>
+
+      <section>
+        <h2>поступак</h2>
+        <ol id="stepsList"></ol>
+      </section>
+
+      <div class="recipe-actions">
+        <a id="editBtn" class="link" href="#">измени</a>
+        <button class="danger" id="deleteBtn" style="display:none">обриши</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+    import { doc, getDoc, deleteDoc }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (!id) window.location.href = "recipes.html";
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const currentUsername = user.email.replace("@recipes.local", "");
+
+      const snap = await getDoc(doc(db, "recipes", id));
+      if (!snap.exists()) {
+        document.getElementById("loading").textContent = "recipe not found.";
+        return;
+      }
+
+      const r = snap.data();
+
+      const date = r.createdAt?.toDate
+        ? r.createdAt.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+        : "unknown date";
+
+      document.title = r.title;
+      document.getElementById("recipeTitle").textContent = r.title;
+      document.getElementById("meta").textContent = "аутор " + r.addedBy + " · " + date;
+
+      // Render tags (read-only chips)
+      const tagChips = document.getElementById("tagChips");
+      (r.tags || []).forEach(t => {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip readonly";
+        chip.textContent = t;
+        tagChips.appendChild(chip);
+      });
+
+      (r.ingredients || []).forEach(ing => {
+        const li = document.createElement("li");
+        li.textContent = ing;
+        document.getElementById("ingredientsList").appendChild(li);
+      });
+
+      (r.steps || []).forEach(step => {
+        const li = document.createElement("li");
+        li.textContent = step;
+        document.getElementById("stepsList").appendChild(li);
+      });
+
+      document.getElementById("editBtn").href = "edit.html?id=" + id;
+
+      if (currentUsername === r.addedBy) {
+        document.getElementById("deleteBtn").style.display = "inline";
+      }
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("content").style.display = "block";
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", async () => {
+      if (!confirm("delete this recipe?")) return;
+      await deleteDoc(doc(db, "recipes", id));
+      window.location.href = "recipes.html";
+    });
+  </script>
+</body>
+</html>

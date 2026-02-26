@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>паки мића рецепти :3</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>паки мића рецепти :3</h1>
+    <div class="header-right">
+      <span id="whoami"></span>
+      <a href="add.html">додај рецепт</a>
+      <button class="link" id="logoutBtn">излогуј се</button>
+    </div>
+  </header>
+
+  <div class="search-bar-wrap">
+    <input type="text" id="searchInput" placeholder="претрага..." autocomplete="off" />
+  </div>
+
+  <div id="loading">учитавање...</div>
+  <div id="recipeList" style="display:none"></div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged, signOut }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+    import { collection, getDocs, orderBy, query }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    let allRecipes = [];
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { window.location.href = "index.html"; return; }
+
+      const username = user.email.replace("@recipes.local", "");
+      document.getElementById("whoami").textContent = "корисник:" + username;
+
+      const q = query(collection(db, "recipes"), orderBy("createdAt", "desc"));
+      const snapshot = await getDocs(q);
+
+      document.getElementById("loading").style.display = "none";
+      document.getElementById("recipeList").style.display = "block";
+
+      snapshot.forEach(docSnap => {
+        allRecipes.push({ id: docSnap.id, ...docSnap.data() });
+      });
+
+      renderList(allRecipes);
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      const term = e.target.value.trim().toLowerCase();
+      if (!term) { renderList(allRecipes); return; }
+      const filtered = allRecipes.filter(r =>
+        r.title.toLowerCase().includes(term) ||
+        (r.tags || []).some(t => t.toLowerCase().includes(term)) ||
+        (r.ingredients || []).some(i => i.toLowerCase().includes(term))
+      );
+      renderList(filtered);
+    });
+
+    function renderList(recipes) {
+      const recipeList = document.getElementById("recipeList");
+      recipeList.innerHTML = "";
+
+      if (recipes.length === 0) {
+        recipeList.innerHTML = '<p class="empty">нема резултата.</p>';
+        return;
+      }
+
+      const tagMap = new Map();
+      recipes.forEach(r => {
+        const recipeTags = (r.tags && r.tags.length > 0) ? r.tags : ["__untagged__"];
+        recipeTags.forEach(tag => {
+          if (!tagMap.has(tag)) tagMap.set(tag, []);
+          tagMap.get(tag).push(r);
+        });
+      });
+
+      const sortedTags = [...tagMap.keys()].sort((a, b) => {
+        if (a === "__untagged__") return 1;
+        if (b === "__untagged__") return -1;
+        return a.localeCompare(b);
+      });
+
+      sortedTags.forEach(tag => {
+        const section = document.createElement("div");
+        section.className = "recipe-section";
+
+        const heading = document.createElement("h2");
+        heading.className = "section-heading";
+        heading.textContent = tag === "__untagged__" ? "без ознаке" : tag;
+        section.appendChild(heading);
+
+        const list = document.createElement("div");
+        list.className = "recipe-list";
+
+        tagMap.get(tag).forEach(r => {
+          const date = r.createdAt?.toDate
+            ? r.createdAt.toDate().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+            : "unknown date";
+
+          const card = document.createElement("div");
+          card.className = "recipe-card";
+          card.innerHTML =
+            '<div class="recipe-title">' + escHtml(r.title) + '</div>' +
+            '<div class="recipe-meta">' +
+              'аутор: ' + escHtml(r.addedBy) + ' &middot; ' + date +
+              ' &middot; <span class="made-badge ' + (r.madeBefore ? 'made' : 'notmade') + '">' +
+              (r.madeBefore ? 'проверено добро ✓' : 'за пробати') + '</span>' +
+            '</div>';
+          card.addEventListener("click", () => {
+            window.location.href = "recipe.html?id=" + r.id;
+          });
+          list.appendChild(card);
+        });
+
+        section.appendChild(list);
+        recipeList.appendChild(section);
+      });
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      window.location.href = "index.html";
+    });
+
+    function escHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>

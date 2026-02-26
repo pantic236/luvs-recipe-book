@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>create accounts (run once)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="container">
+  <h1>create accounts (run once)</h1>
+  <p>Use this page to create your two Firebase accounts. Delete or rename this file after you're done so it can't be reused.</p>
+
+  <div class="section">
+    <h2>account 1</h2>
+    <label>username</label>
+    <input type="text" id="u1" placeholder="e.g. alice" />
+    <label>password</label>
+    <input type="password" id="p1" />
+  </div>
+
+  <div class="section">
+    <h2>account 2</h2>
+    <label>username</label>
+    <input type="text" id="u2" placeholder="e.g. bob" />
+    <label>password</label>
+    <input type="password" id="p2" />
+  </div>
+
+  <button class="primary" id="createBtn">create both accounts</button>
+  <div id="log"></div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import firebaseConfig from "./firebase-config.js";
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const log = document.getElementById("log");
+
+  function addLog(msg, ok = true) {
+    const line = document.createElement("div");
+    line.className = ok ? "ok" : "err";
+    line.textContent = msg;
+    log.appendChild(line);
+  }
+
+  document.getElementById("createBtn").addEventListener("click", async () => {
+    log.innerHTML = "";
+    const accounts = [
+      { u: document.getElementById("u1").value.trim(), p: document.getElementById("p1").value },
+      { u: document.getElementById("u2").value.trim(), p: document.getElementById("p2").value },
+    ];
+
+    for (const { u, p } of accounts) {
+      if (!u || !p) { addLog(`skipping empty account`, false); continue; }
+      const email = `${u}@recipes.local`;
+      try {
+        await createUserWithEmailAndPassword(auth, email, p);
+        addLog(`✓ created account: ${u}`);
+      } catch (e) {
+        addLog(`✗ ${u}: ${e.message}`, false);
+      }
+    }
+    addLog("done. you can now log in via index.html.");
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>додај рецепт</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>додај рецепт</h1>
+      <a href="recipes.html">назад</a>
+    </header>
+
+    <label for="title">назив</label>
+    <input type="text" id="title" placeholder="" />
+
+    <label for="ingredients">састојци</label>
+    <textarea id="ingredients" rows="6" placeholder=""></textarea>
+    <p>један састојак по реду</p>
+
+    <label for="steps">поступак</label>
+    <textarea id="steps" rows="8" placeholder=""></textarea>
+    <p>један корак по реду</p>
+
+    <label for="tagInput">тагови</label>
+    <div class="tag-input-area" id="tagInputArea">
+      <div class="tag-chips" id="tagChips"></div>
+      <input type="text" id="tagInput" placeholder="додај таг и притисни ентер" autocomplete="off" />
+    </div>
+    <div class="hint">ентер или зарез за нови таг</div>
+
+    <div class="radio-group">
+      <label class="radio-label">
+        <input type="radio" name="madeBefore" value="false" checked />
+        за пробати
+      </label>
+      <label class="radio-label">
+        <input type="radio" name="madeBefore" value="true" />
+        проверено добро
+      </label>
+    </div>
+
+    <button class="primary" id="saveBtn">сачувај</button>
+    <div class="status-msg" id="status"></div>
+  </div>
+
+  <script type="module">
+    import { auth, db } from "./firebase-config.js";
+    import { onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+    import { collection, addDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+    let currentUser = null;
+    let tags = [];
+
+    onAuthStateChanged(auth, user => {
+      if (!user) { window.location.href = "index.html"; return; }
+      currentUser = user;
+    });
+
+    const tagInput = document.getElementById("tagInput");
+    const tagChips = document.getElementById("tagChips");
+
+    tagInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === ",") {
+        e.preventDefault();
+        addTag(tagInput.value);
+      }
+    });
+
+    tagInput.addEventListener("blur", () => addTag(tagInput.value));
+
+    function addTag(raw) {
+      const val = raw.trim().toLowerCase().replace(/,/g, "");
+      if (!val || tags.includes(val)) { tagInput.value = ""; return; }
+      tags.push(val);
+      renderChips();
+      tagInput.value = "";
+    }
+
+    function removeTag(val) {
+      tags = tags.filter(t => t !== val);
+      renderChips();
+    }
+
+    function renderChips() {
+      tagChips.innerHTML = "";
+      tags.forEach(t => {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip";
+        chip.innerHTML = escHtml(t) + '<button class="tag-remove" aria-label="remove tag">&times;</button>';
+        chip.querySelector(".tag-remove").addEventListener("click", () => removeTag(t));
+        tagChips.appendChild(chip);
+      });
+    }
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      const title = document.getElementById("title").value.trim();
+      const ingredients = document.getElementById("ingredients").value.trim();
+      const steps = document.getElementById("steps").value.trim();
+      const status = document.getElementById("status");
+      const btn = document.getElementById("saveBtn");
+      const madeBefore = document.querySelector('input[name="madeBefore"]:checked').value === "true";
+
+      addTag(tagInput.value);
+
+      if (!title || !ingredients || !steps) {
+        status.className = "status-msg error";
+        status.textContent = "попуни све";
+        return;
+      }
+
+      btn.disabled = true;
+      status.className = "status-msg";
+      status.textContent = "чување...";
+
+      const username = currentUser.email.replace("@recipes.local", "");
+
+      try {
+        const docRef = await addDoc(collection(db, "recipes"), {
+          title,
+          ingredients: ingredients.split("\n").map(s => s.trim()).filter(Boolean),
+          steps: steps.split("\n").map(s => s.trim()).filter(Boolean),
+          tags,
+          madeBefore,
+          addedBy: username,
+          createdAt: serverTimestamp()
+        });
+        window.location.href = "recipe.html?id=" + docRef.id;
+      } catch (e) {
+        status.className = "status-msg error";
+        status.textContent = "грешка :( провери конзолу";
+        console.error(e);
+        btn.disabled = false;
+      }
+    });
+
+    function escHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
